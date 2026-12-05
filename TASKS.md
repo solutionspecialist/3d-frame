@@ -113,7 +113,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Not verifiable here: each preset builds in the browser and shows the expected warnings.
 
 ### T10 · Brutalist style
-- Status: ready
+- Status: done (PR #9)
 - Depends on: the planning PR that wrote this card
 - Files (write): `src/styles/brutalist.js` (new), `src/styles/index.js` (register), `test/style.test.mjs`
   (add cases), `docs/` (regenerated)
@@ -133,7 +133,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card): ring 52×89.5 − 46×83.5 = 813 mm², blocks 4 × 8² = 256 mm².
 
 ### T11 · Mid-century style
-- Status: ready (after T10)
+- Status: ready
 - Files (write): `src/styles/midCentury.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border

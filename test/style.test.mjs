@@ -82,3 +82,44 @@ for (const [name, [params, sp]] of Object.entries(cases)) {
     writeFileSync(`/tmp/style_${name}.3mf`, to3MF(part, name));   // for the printability tooling
   });
 }
+
+// ---- Styles beyond art deco (TASKS.md T10-T13). Each: closed single body the card fits, at four
+// sizes and every setting value; relief areas checked against the card's hand-computed values.
+const SIZES = {
+  card: {},
+  strip: { CARD_W: 50.8, CARD_H: 152.4, CARD_T: 0.25, MAG_N: 6 },
+  photo_4x6: { CARD_W: 101.6, CARD_H: 152.4, CARD_T: 0.25, MAG_N: 6 },
+  border_18: { BORDER: 18 },
+};
+function buildsAndFits(style, params, sp) {
+  const v = validate(params, style, sp, M);
+  assert.deepEqual(v.err, []);
+  const { part, g } = buildFrame(M, params, style, sp);
+  assert.equal(part.status(), "NoError");
+  assert.equal(part.decompose().length, 1, "one body");
+  assert.ok(closedSolid(part).ok, "closed solid");
+  const { p, T_CAV, FLOOR_Z, OUT_Z } = g;
+  const card = M.Manifold.cube([p.CARD_T, p.CARD_W, p.CARD_H], true)
+    .translate([-(p.T_LIP + T_CAV / 2), 0, FLOOR_Z + p.CARD_H / 2 + OUT_Z]);
+  assert.ok(part.intersect(card).volume() < 1e-6, "card fits");
+  return part;
+}
+const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 0.005 * b, `${what}: ${a.toFixed(2)} vs ${b} (0.5 %)`);
+/** Area of all relief at one height, for the default card. */
+const reliefArea = (style, sp, height) => {
+  const g = derive({}, style), O = style.outline(M, g, sp);
+  return style.relief(M, g, sp, O).filter(r => r.height === height).reduce((a, r) => a + r.shape.area(), 0);
+};
+
+const brut = byId("brutalist");
+test("brutalist: relief areas match the card (ring 813, blocks 256 mm²)", () => {
+  near(reliefArea(brut, { blocks: "off" }, 1.8), 813, "ring");
+  near(reliefArea(brut, {}, 1.8), 813 + 256, "ring + blocks");
+});
+for (const [name, params] of Object.entries(SIZES))
+  test(`brutalist ${name}: builds a closed solid the card fits`, () => { buildsAndFits(brut, params, {}); });
+for (const sp of [{ step: 2 }, { step: 5 }, { blocks: "off" }, { step: "auto" }])
+  test(`brutalist ${JSON.stringify(sp)}: builds`, () => { buildsAndFits(brut, {}, sp); });
+test("brutalist: step out of range is refused", () => {
+  assert.ok(validate({}, brut, { step: 7 }, M).err.some(e => e.startsWith("Step width")));
+});
