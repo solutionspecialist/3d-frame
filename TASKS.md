@@ -120,12 +120,25 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Open decisions: what it looks like. A sketch or a written description of the outline and relief
   (and the style's own settings) is needed before coding. The coding session must not design it.
 
+### T17 · Bridge experiments: test pieces
+- Status: done (PR #18)
+- Files (write): `src/core.js` (STRUTS option, off by default), `tools/bridge-tests.mjs` (new),
+  `test/bridge.test.mjs` (new), `docs/`
+- Decided (owner, 2026-12-05): test thicker lip and snap-off struts; plain and slicer-painted
+  supports need no code. Numbers *proposed* by Claude: struts 0.8 mm wide × lip depth, one per 35 mm
+  of span, joined top and bottom by a 0.5 × 0.4 mm neck; thicker lip = `T_LIP` 2.0 mm.
+- Matrix: art deco test piece (top 20 mm) at spans 46/65/83/97 × plain / lip 2 mm / struts.
+- Check: default card + struts adds 79.872 mm³ (one strut); 4×6 adds 282.432 mm³ (two at ±16.1);
+  lip 2 mm: 0.8 mm deeper, nothing else changes; reference values unchanged.
+- Next (after printing): record results per span × strategy in clearances/design rules; decide
+  whether a strategy becomes a frame option.
+
 ---
 
 ## Needs definition (planning, not tasks yet)
 
-- **Bridges for large photos.** First: list the strategies (snap-off struts, deeper lip, slicer
-  supports) and the test-piece matrix to print. The code task (a test-piece generator) follows from that.
+- **Bridges for large photos.** Strategies listed and sketched 2026-12-05 (plain, struts, corbels,
+  pointed top, thicker lip, slicer supports); test pieces for lip and struts in T17. Waiting on prints.
 - **Organic style.** Needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
   maybe the reference values: a core design task, not a style task.
 - Later items in ROADMAP.md (printer profiles, clearance test piece, non-magnetic mounting).
