@@ -123,3 +123,20 @@ for (const sp of [{ step: 2 }, { step: 5 }, { blocks: "off" }, { step: "auto" }]
 test("brutalist: step out of range is refused", () => {
   assert.ok(validate({}, brut, { step: 7 }, M).err.some(e => e.startsWith("Step width")));
 });
+
+const mid = byId("mid-century");
+test("mid-century: window line 217.44 mm²; four stars are twice two; outline convex with a flat bed", () => {
+  near(reliefArea(mid, { stars: "none" }, 1.2), 217.44, "window line");
+  const two = reliefArea(mid, { stars: "two" }, 1.8), four = reliefArea(mid, { stars: "four" }, 1.8);
+  assert.ok(two > 15 * 2 && two < 16.8 * 2, `two stars ${two.toFixed(2)} mm² (16.8 each before tip trim)`);
+  near(four, 2 * two, "four vs two stars");
+  const g = derive({}, mid), O = mid.outline(M, g, {});
+  assert.ok(Math.abs(M.CrossSection.hull([O]).area() - O.area()) < 1e-6 * O.area(), "convex");
+  const bed = O.intersect(M.CrossSection.ofPolygons([[[-99, -g.OUT_Z - 1], [99, -g.OUT_Z - 1], [99, -g.OUT_Z + 0.01], [-99, -g.OUT_Z + 0.01]]]));
+  const R = 0.75 * g.SIDE;
+  near(bed.bounds().max[0] - bed.bounds().min[0], 2 * g.OUT_X - R, "flat bed edge (width minus two 45° cuts)");
+});
+for (const [name, params] of Object.entries(SIZES))
+  test(`mid-century ${name}: builds a closed solid the card fits`, () => { buildsAndFits(mid, params, {}); });
+for (const stars of ["four", "none"])
+  test(`mid-century stars=${stars}: builds`, () => { buildsAndFits(mid, {}, { stars }); });
