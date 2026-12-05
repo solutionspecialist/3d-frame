@@ -109,12 +109,92 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Not verifiable here: each preset builds in the browser and shows the expected warnings.
 
 ### T10 · Brutalist style
-- Status: needs decision
+- Status: ready
+- Depends on: the planning PR that wrote this card
 - Files (write): `src/styles/brutalist.js` (new), `src/styles/index.js` (register), `test/style.test.mjs`
   (add cases), `docs/` (regenerated)
-- Do: follow "Adding a style" in the README.
-- Open decisions: what it looks like. A sketch or a written description of the outline and relief
-  (and the style's own settings) is needed before coding. The coding session must not design it.
+- Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
+  assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
+  outside the window (13.5 mm on the default card). Numbers marked *proposed* are Claude's,
+  approved in concept from a sketch; the owner may change any of them after seeing a print.
+- Done when (each style): builds a closed single body the card fits, for the default card, the 2×6
+  strip (6 magnets), 4×6 and an 18 mm border; every style setting value builds; the relief areas
+  named under "Check" match within 0.5 %.
+- Outline: plain rectangle ±OUT_X × ±OUT_Z, square corners.
+- Relief, all 1.8 mm: a step ring around the window, `off(W, step) − W`, `step` default 3.0 mm
+  (setting 2–5); a square block in each corner of the border, inset 1.5 mm from both outer edges,
+  side `B − step − 1.0 − 1.5` (8.0 mm on the default card), so 1.0 mm of flat face separates it from
+  the ring. *proposed*
+- Settings: Step width (2–5 mm), Corner blocks (on / off).
+- Check (default card): ring 52×89.5 − 46×83.5 = 813 mm², blocks 4 × 8² = 256 mm².
+
+### T11 · Mid-century style
+- Status: ready (after T10)
+- Files (write): `src/styles/midCentury.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
+- Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
+  assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
+  outside the window (13.5 mm on the default card). Numbers marked *proposed* are Claude's,
+  approved in concept from a sketch; the owner may change any of them after seeing a print.
+- Done when (each style): builds a closed single body the card fits, for the default card, the 2×6
+  strip (6 magnets), 4×6 and an 18 mm border; every style setting value builds; the relief areas
+  named under "Check" match within 0.5 %.
+- Outline: rectangle; top two corners rounded, radius `0.75 × SIDE` (8.0 mm default); the two bed
+  corners cut at 45°, leg `radius / 2`, because a rounded bed corner overhangs. *proposed*
+- Relief: a thin line round the window, `off(W, 2.0) − off(W, 1.2)` (0.8 mm wide), 1.2 mm; a four-point
+  star in two diagonally opposite corner fields (top-left and bottom-right), 1.8 mm, centred in the
+  square between the line (+0.8 mm gap) and 1.5 mm in from the outline, arm = half that square's
+  side, waist 0.28 × arm. Everything clipped 1.0 mm inside the outline. *proposed*
+- Settings: Stars (two corners / four corners / none).
+- Check (default card): window line 50×87.5 − 48.4×85.9 = 217.44 mm².
+
+### T12 · Shaker style
+- Status: ready (after T11)
+- Files (write): `src/styles/shaker.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
+- Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
+  assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
+  outside the window (13.5 mm on the default card). Numbers marked *proposed* are Claude's,
+  approved in concept from a sketch; the owner may change any of them after seeing a print.
+- Done when (each style): builds a closed single body the card fits, for the default card, the 2×6
+  strip (6 magnets), 4×6 and an 18 mm border; every style setting value builds; the relief areas
+  named under "Check" match within 0.5 %.
+- Outline: rectangle with 1.5 mm 45° corner cuts.
+- Relief, 1.2 mm: a bead round the window, `off(W, 2.2) − off(W, 1.2)` (1.0 mm); a bead inside the
+  edge, `off(O, −1.8) − off(O, −2.8)` (1.0 mm). *proposed*
+- Settings: Beads (both / window only / edge only).
+- Check (default card, window only): 50.4×87.9 − 48.4×85.9 = 272.6 mm².
+
+### T13 · Fluted style
+- Status: ready (after T12)
+- Files (write): `src/styles/fluted.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
+- Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
+  assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
+  outside the window (13.5 mm on the default card). Numbers marked *proposed* are Claude's,
+  approved in concept from a sketch; the owner may change any of them after seeing a print.
+- Done when (each style): builds a closed single body the card fits, for the default card, the 2×6
+  strip (6 magnets), 4×6 and an 18 mm border; every style setting value builds; the relief areas
+  named under "Check" match within 0.5 %.
+- Outline: plain rectangle, square corners.
+- Relief, 1.2 mm: ribs 1.2 mm wide, square to each edge, filling each side band between
+  `off(W, 1.0)` and 1.5 mm inside the outline; the four corner squares stay flat. Rib count per band
+  `floor((L + gap) / pitch)` with `gap = pitch − 1.2`, centred on the band. *proposed*
+- Settings: Rib pitch (2.0–6.0 mm, default 3.0; the gap stays ≥ 0.8 mm).
+- Check (default card, pitch 3): top band L = 48 mm → 16 ribs; side band L = 85.5 mm → 29 ribs;
+  area 2 × (16 + 29) × 1.2 × 11.0 = 1188.0 mm² (band depth = B − 1.0 − 1.5 = 11.0 mm).
+
+### T14 · Page redesign, direction B ("Fridge door")
+- Status: ready (after T7)
+- Depends on: T7 (the page logic it restyles)
+- Files (write): `web/index.html`, `docs/` (regenerated)
+- Decided (owner, 2026-12-05): direction B from the "Frame generator UI directions" canvas. Light
+  enamel ground, cobalt accent, Bricolage Grotesque headings, Hanken Grotesk text; preset chips
+  above the preview (Business card + Custom only until T8 has measurements); preview card with
+  "On the door" (face-on) / "As printed" camera buttons; a settings card with 4 tabs: Size (card +
+  a "Fit" group: clearance, lip, border), Magnets, Style, Print (fin, test piece, downloads), with
+  Download 3MF and Copy link always visible under the tabs; the readouts become one plain sentence.
+- Do: markup and CSS only, plus the minimum script to switch tabs, chips and the camera. Every
+  input keeps its id so `read()`/`load()` and the worker code are unchanged.
+- Open decisions: none.
+- Not verifiable here: all of it (browser). Checklist in the PR.
 
 ---
 
@@ -124,4 +204,6 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   supports) and the test-piece matrix to print. The code task (a test-piece generator) follows from that.
 - **Organic style.** Needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
   maybe the reference values: a core design task, not a style task.
+  Owner asked for it (2026-12-05). A cheaper first step that needs no core change: leaf/vine relief
+  on a convex, softly rounded outline. Decide which before it becomes a card.
 - Later items in ROADMAP.md (printer profiles, clearance test piece, non-magnetic mounting).
