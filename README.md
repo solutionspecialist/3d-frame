@@ -16,7 +16,11 @@ It prints upright, slot on top, with an optional snap-off fin on the back to kee
 - Open the **3MF** (the STL is the same part for other tools). Keep the orientation it loads in.
 - Set **75% overhang speed and external bridge speed to 10 mm/s.** The window's top edge prints as
   an overhanging wall, not a bridge, so the bridge settings don't apply.
-- Brim on, supports off. Cut the fin tabs and sand them flat. Glue the magnets flush (press the back onto
+- Supports off. **Brim:** in PLA use one (5 mm, 0.1 mm gap): without it a 174 mm tall frame let go
+  at about 163 mm. PETG frames have held without a brim; a brim is untested in PETG.
+- **Tall prints (over 150 mm):** Z-hop 0.4 mm, above 150 mm only. In PLA, without it the nozzle hit the
+  part at 163–164 mm and left a step across the frame and fin.
+- Cut the fin tabs and sand them flat. Glue the magnets flush (press the back onto
   paper on the fridge while the glue cures).
 - Proven on a Sovol SV06 Plus in PETG: 0.3 mm clearance per side, and the 46 mm window bridge at the speed
   above. Other printers: print the **test piece** (top 20 mm) first.
