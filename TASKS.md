@@ -114,7 +114,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Not verifiable here: each preset builds in the browser and shows the expected warnings.
 
 ### T10 · Brutalist style
-- Status: ready
+- Status: done (PR #9)
 - Depends on: the planning PR that wrote this card
 - Files (write): `src/styles/brutalist.js` (new), `src/styles/index.js` (register), `test/style.test.mjs`
   (add cases), `docs/` (regenerated)
@@ -134,7 +134,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card): ring 52×89.5 − 46×83.5 = 813 mm², blocks 4 × 8² = 256 mm².
 
 ### T11 · Mid-century style
-- Status: ready (after T10)
+- Status: done (PR #10)
 - Files (write): `src/styles/midCentury.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
@@ -153,7 +153,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card): window line 50×87.5 − 48.4×85.9 = 217.44 mm².
 
 ### T12 · Shaker style
-- Status: ready (after T11)
+- Status: done (PR #11)
 - Files (write): `src/styles/shaker.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
@@ -169,7 +169,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card, window only): 50.4×87.9 − 48.4×85.9 = 272.6 mm².
 
 ### T13 · Fluted style
-- Status: ready (after T12)
+- Status: done (PR #12)
 - Files (write): `src/styles/fluted.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
@@ -208,13 +208,25 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   (0.1 mm gap); Z-hop 0.4 mm above 150 mm for tall frames; PETG held without a brim, brim untested.
 - Open decisions: none.
 
+### T16 · Laurel style (the "Organic" pick)
+- Status: done (PR #17)
+- Files (write): `src/styles/laurel.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
+- Decided (owner, 2026-12-05): Laurel, from three leaf sketches (vine, corner sprigs, laurel); relief
+  on a convex outline, so no core change. Numbers *proposed* by Claude:
+- Outline: mid-century's (soft top corners, 45° bed corners).
+- Relief: a 0.8 mm stem (1.2 mm) up the middle of each long border band, window height; leaf pairs
+  6 × 2 mm ellipses, 35° off the stem, base 0.5 mm from it, spaced `pitch` (default 9, 7–14), 1.8 mm;
+  a 4 mm dot centred in the top band (on/off).
+- Check (default card): stems 133.6 mm², 36 leaves 337.1 mm² (32-point ellipses), dot 12.57 mm²;
+  9 pairs per side; leaves ≥ 1 mm from the window and the outline.
+
 ---
 
 ## Needs definition (planning, not tasks yet)
 
 - **Bridges for large photos.** First: list the strategies (snap-off struts, deeper lip, slicer
   supports) and the test-piece matrix to print. The code task (a test-piece generator) follows from that.
-- **Organic style.** Needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
+- **Organic style, wavy outline.** (Leaf relief is done: T16 Laurel.) A wavy outline needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
   maybe the reference values: a core design task, not a style task.
   Owner asked for it (2026-12-05). A cheaper first step that needs no core change: leaf/vine relief
   on a convex, softly rounded outline. Decide which before it becomes a card.
