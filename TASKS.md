@@ -90,15 +90,19 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 ## v2: formats and styles
 
 ### T8 · Preset sizes (data only)
-- Status: needs decision
+- Status: done (PR #14)
 - Files (write): `src/presets.js` (new), `test/presets.test.mjs` (new)
 - Do: list of `{ id, name, CARD_W, CARD_H, CARD_T }`; a test that every preset validates
   (warnings allowed, no errors).
-- Open decisions:
-  - Dimensions: business card, 2×6 strip, Instax mini/square/wide, Polaroid 600/i-Type, 4×6. Values
-    come from your own measurements or from the maker's published sizes. A coding session must not guess.
-  - 4×6 needs a ~97 mm bridge (proven: 46 mm). Ship the preset now, with a warning, or hold it until
-    the bridge work is done?
+- Decided (owner, 2026-12-05: "pick some default sizes to test presets"): sizes from the makers'
+  spec sheets (Fujifilm instax mini 54×86, square 72×86, wide 86×108; Polaroid 600/i-Type 88×107)
+  or nominal inches (2×6 strip, 4×6). Portrait entry, so the shorter side is the bridge; wide is
+  hung turned 90°. Thickness is not published: instax 1.2 mm and Polaroid 1.5 mm are ASSUMED,
+  photo paper 0.25 mm assumed; measure with calipers before trusting a fit. Each preset records
+  `size` and `thickness` as measured / published / standard / assumed.
+- 4×6 and every instant format ship now with the existing bridge warning (Claude's call; all but
+  the card and the strip exceed the proven 46 mm: mini 49, square 67, wide 81, Polaroid 83, 4×6 96.6).
+- Open decisions: none.
 
 ### T9 · Preset picker on the page
 - Status: ready (after T8)
