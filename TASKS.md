@@ -67,16 +67,12 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   never an earlier one.
 
 ### T6 · Encode settings in a link (pure functions)
-- Status: needs decision
+- Status: done (PR #6)
 - Depends on: T1
 - Files (write): `src/share.js` (new), `test/share.test.mjs` (new)
 - Do: `encode({ params, style, styleParams, coupon }) → string` and `decode(string) → state | null`.
-- Open decisions:
-  - Format: readable (`#CARD_W=54&CARD_H=86&style=artdeco`) or compact (base64 of the JSON)?
-    Readable is longer but people can see and edit it.
-  - Only values that differ from the defaults (shorter links, but the meaning of a link changes if a
-    default changes), or every value?
-  - A version number in the link, so a future change can read old links?
+- Decided (owner, 2026-12-05): readable, every value, with a version number (`v=1`).
+- Open decisions: none.
 - Done when: tests pass for a round trip of the default and of a changed state; garbage, an empty
   string or an unknown key → null or ignored (no throw); unknown style id → default style.
 
