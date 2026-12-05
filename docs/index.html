@@ -23,6 +23,7 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-be
 h1{font:700 clamp(30px,4vw,42px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0}
 header p{margin:0;color:var(--mute);max-width:46ch}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:2px 16px}.chip{flex:0 0 auto}}
 .chip{min-height:52px;padding:7px 18px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:left;line-height:1.2;font:inherit;cursor:pointer}
 .chip small{display:block;font-size:13px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
@@ -70,10 +71,7 @@ footer a{color:var(--acc)}
     <h1>Make a fridge frame</h1>
     <p>Pick what you're framing, check it on the door, download a 3MF.</p>
   </header>
-  <div class="chips" role="group" aria-label="What are you framing?">
-    <button type="button" class="chip" id="chip-card" aria-pressed="true">Business card<small>51 × 88.5 mm</small></button>
-    <button type="button" class="chip" id="chip-custom" aria-pressed="false">Custom size<small>Set it under Size</small></button>
-  </div>
+  <div class="chips" id="chips" role="group" aria-label="What are you framing?"></div>
   <div class="grid">
     <section class="stage" aria-label="Preview">
       <div class="view" id="view">
@@ -137,6 +135,7 @@ import { DEFAULTS, validate } from "./src/core.js";
 import { zip } from "./src/export.js";
 import { STYLES, byId } from "./src/styles/index.js";
 import { encode, decode } from "./src/share.js";
+import { PRESETS, presetById } from "./src/presets.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 {
@@ -320,13 +319,28 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
       if (d) { e.preventDefault(); openTab(tabs[(i + d + tabs.length) % tabs.length], true); }
     });
   });
-  const CARD = { CARD_W: DEFAULTS.CARD_W, CARD_H: DEFAULTS.CARD_H, CARD_T: DEFAULTS.CARD_T };   // the measured business card
+  // one chip per preset (src/presets.js), plus Custom; the chip that matches width, height and thickness is lit
+  const SIZE = ["CARD_W", "CARD_H", "CARD_T"];
+  $("chips").innerHTML = PRESETS.map(p => `<button type="button" class="chip" data-preset="${p.id}" aria-pressed="false">${p.name}`
+    + `<small>${p.CARD_W} × ${p.CARD_H} mm${p.turned ? ", hang sideways" : ""}</small></button>`).join("")
+    + `<button type="button" class="chip" id="chip-custom" aria-pressed="false">Custom size<small>Set it under Size</small></button>`;
   function syncChips() {
-    const isCard = Object.entries(CARD).every(([k, v]) => Number($(k).value) === v);
-    $("chip-card").setAttribute("aria-pressed", isCard); $("chip-custom").setAttribute("aria-pressed", !isCard);
+    const cur = SIZE.map(k => Number($(k).value));
+    let hit = false;
+    for (const b of $("chips").querySelectorAll("[data-preset]")) {
+      const p = presetById(b.dataset.preset), on = !hit && SIZE.every((k, i) => p[k] === cur[i]);
+      hit = hit || on; b.setAttribute("aria-pressed", on);
+    }
+    $("chip-custom").setAttribute("aria-pressed", !hit);
   }
   $("form").addEventListener("input", syncChips);
-  $("chip-card").addEventListener("click", () => { for (const [k, v] of Object.entries(CARD)) $(k).value = v; syncChips(); schedule(); });
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest("[data-preset]");
+    if (!b) return;
+    const p = presetById(b.dataset.preset);
+    for (const k of SIZE) $(k).value = p[k];
+    syncChips(); schedule();
+  });
   $("chip-custom").addEventListener("click", () => { openTab($("tab-size")); $("CARD_W").focus(); $("CARD_W").select(); });
 
   // ---------------------------------------------------------------- downloads
