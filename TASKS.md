@@ -200,13 +200,25 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Open decisions: none.
 - Not verifiable here: all of it (browser). Checklist in the PR.
 
+### T16 · Laurel style (the "Organic" pick)
+- Status: done (PR #17)
+- Files (write): `src/styles/laurel.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
+- Decided (owner, 2026-12-05): Laurel, from three leaf sketches (vine, corner sprigs, laurel); relief
+  on a convex outline, so no core change. Numbers *proposed* by Claude:
+- Outline: mid-century's (soft top corners, 45° bed corners).
+- Relief: a 0.8 mm stem (1.2 mm) up the middle of each long border band, window height; leaf pairs
+  6 × 2 mm ellipses, 35° off the stem, base 0.5 mm from it, spaced `pitch` (default 9, 7–14), 1.8 mm;
+  a 4 mm dot centred in the top band (on/off).
+- Check (default card): stems 133.6 mm², 36 leaves 337.1 mm² (32-point ellipses), dot 12.57 mm²;
+  9 pairs per side; leaves ≥ 1 mm from the window and the outline.
+
 ---
 
 ## Needs definition (planning, not tasks yet)
 
 - **Bridges for large photos.** First: list the strategies (snap-off struts, deeper lip, slicer
   supports) and the test-piece matrix to print. The code task (a test-piece generator) follows from that.
-- **Organic style.** Needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
+- **Organic style, wavy outline.** (Leaf relief is done: T16 Laurel.) A wavy outline needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
   maybe the reference values: a core design task, not a style task.
   Owner asked for it (2026-12-05). A cheaper first step that needs no core change: leaf/vine relief
   on a convex, softly rounded outline. Decide which before it becomes a card.
