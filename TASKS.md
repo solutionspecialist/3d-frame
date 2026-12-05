@@ -28,7 +28,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   depth comes out of this; nothing is coded until then.
 
 ### T3 · Build logic as a pure function (first step toward the Web Worker)
-- Status: needs decision
+- Status: done (PR #3)
 - Depends on: T1
 - Files (write): `src/build.js` (new), `test/build.test.mjs` (new)
 - Files (read): `src/core.js`, `src/export.js`, `src/styles/index.js`, `web/index.html` (the `regenerate` function)
@@ -37,14 +37,14 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   so the worker (T4) is a thin wrapper and the logic is testable in Node. Don't change the page yet.
 - Decided: validation that needs the engine (convex outline, magnet pockets) runs inside `runBuild`;
   the page keeps calling `validate(..., null)` for instant readouts before a build.
-- Open decisions:
-  - Exports: does each build also return 3MF and STL bytes (simple; a few MB transferred per
-    build), or does the worker keep the last part and make bytes on request (one more message type)?
+- Decided (owner, 2026-12-05): exports on request. `runBuild` returns `part` and the mesh arrays for
+  the preview; the worker keeps the last part and makes 3MF/STL bytes only when a download is clicked.
+- Open decisions: none.
 - Done when: new tests pass: default card → no errors, size matches the reference fixture; invalid
   params (magnet count 3) → error, no mesh; `closed.ok` true for the default. Existing 20 tests still pass.
 
 ### T4 · Run the build in a Web Worker
-- Status: needs decision (blocked by T3's decision)
+- Status: ready
 - Depends on: T3
 - Files (write): `web/build-worker.js` (new), `web/index.html` (the generate and download sections only),
   `tools/build-site.mjs` (copy the worker into docs/), `docs/` (regenerated)
