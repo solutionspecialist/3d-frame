@@ -120,6 +120,13 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Open decisions: what it looks like. A sketch or a written description of the outline and relief
   (and the style's own settings) is needed before coding. The coding session must not design it.
 
+### T15 · Print settings in the README and on the page
+- Status: done (PR #16)
+- Files (write): `README.md`, `web/index.html` (footer and the zip's README text only), `docs/`
+- Do: replace "Brim on" with what the prints proved (Notion, 2026-11-23): PLA needs a 5 mm brim
+  (0.1 mm gap); Z-hop 0.4 mm above 150 mm for tall frames; PETG held without a brim, brim untested.
+- Open decisions: none.
+
 ---
 
 ## Needs definition (planning, not tasks yet)
