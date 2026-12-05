@@ -241,6 +241,5 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   pointed top, thicker lip, slicer supports); test pieces for lip and struts in T17. Waiting on prints.
 - **Organic style, wavy outline.** (Leaf relief is done: T16 Laurel.) A wavy outline needs a perimeter chamfer for non-convex outlines. This changes `core.js` and
   maybe the reference values: a core design task, not a style task.
-  Owner asked for it (2026-12-05). A cheaper first step that needs no core change: leaf/vine relief
-  on a convex, softly rounded outline. Decide which before it becomes a card.
+  Owner chose leaf relief first (2026-12-05, T16); a wavy outline is not planned yet.
 - Later items in ROADMAP.md (printer profiles, clearance test piece, non-magnetic mounting).
