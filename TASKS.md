@@ -149,7 +149,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   square between the line (+0.8 mm gap) and 1.5 mm in from the outline, arm = half that square's
   side, waist 0.28 × arm. Everything clipped 1.0 mm inside the outline. *proposed*
 - Settings: Stars (two corners / four corners / none).
-- Check (default card): window line 50×87.5 − 48.4×85.9 = 217.56 mm².
+- Check (default card): window line 50×87.5 − 48.4×85.9 = 217.44 mm².
 
 ### T12 · Shaker style
 - Status: ready (after T11)
@@ -182,8 +182,8 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   `off(W, 1.0)` and 1.5 mm inside the outline; the four corner squares stay flat. Rib count per band
   `floor((L + gap) / pitch)` with `gap = pitch − 1.2`, centred on the band. *proposed*
 - Settings: Rib pitch (2.0–6.0 mm, default 3.0; the gap stays ≥ 0.8 mm).
-- Check (default card, pitch 3): top band L = 48 mm → 16 ribs; side band L = 85.5 mm → 28 ribs;
-  area 2 × (16 + 28) × 1.2 × 11.0 = 1161.6 mm² (band depth = B − 1.0 − 1.5 = 11.0 mm).
+- Check (default card, pitch 3): top band L = 48 mm → 16 ribs; side band L = 85.5 mm → 29 ribs;
+  area 2 × (16 + 29) × 1.2 × 11.0 = 1188.0 mm² (band depth = B − 1.0 − 1.5 = 11.0 mm).
 
 ### T14 · Page redesign, direction B ("Fridge door")
 - Status: ready (after T7)
