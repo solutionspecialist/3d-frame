@@ -77,7 +77,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   string or an unknown key → null or ignored (no throw); unknown style id → default style.
 
 ### T7 · Shareable link on the page
-- Status: ready (after T6 and T5)
+- Status: done (PR #7)
 - Depends on: T6, T5 (both edit `web/index.html`)
 - Files (write): `web/index.html` (`load`, the copy button), `docs/` (regenerated)
 - Do: on load, settings from the link win over saved settings. "Copy parameters" becomes
