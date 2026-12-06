@@ -14,6 +14,8 @@ export const DEFAULTS = {
   FIN: true, FIN_T: 1.2, FIN_GAP: 0.6, FIN_D: 15.0, FIN_TOP_GAP: 5.0,
   TAB_W: 0.8, TAB_H: 2.0, TAB_START: 10.25, TAB_PITCH: 20.0,
   CH: 0.5, LEAD: 0.5, COUPON_H: 20.0,
+  // bridge experiment (T17), off by default: snap-off struts under the window's top edge
+  STRUTS: false, STRUT_W: 0.8, STRUT_MAX_GAP: 35.0, NECK_W: 0.5, NECK_H: 0.4,
 };
 export const PRINTER = { name: "Sovol SV06 Plus", x: 300, y: 300, z: 340, margin: 5 };
 export const PROVEN_BRIDGE = 46.0;   // mm, PETG, overhang + external bridge speed 10 mm/s (2026-11-22)
@@ -73,6 +75,20 @@ export function validate(params, style, styleParams = {}, M = null) {
   return { err, warn, g, bbox: bb };
 }
 
+/** Snap-off struts (T17): posts in the lip plane across the window, one per STRUT_MAX_GAP of span,
+ *  joined to the lip at top and bottom by a thin neck so they break out after printing. */
+export function strutXs(g) {
+  const span = 2 * g.WIN_X, n = Math.ceil(span / g.p.STRUT_MAX_GAP);
+  return Array.from({ length: n - 1 }, (_, i) => -g.WIN_X + span * (i + 1) / n);
+}
+function struts(h, g) {
+  const { p, WIN_Z } = g, { rect, prism } = h, w = p.STRUT_W / 2, nw = p.NECK_W / 2, e = 0.01;   // e: overlap so necks fuse
+  return strutXs(g).map(x => prism(h.CS.union([
+    rect(x - w, -WIN_Z + p.NECK_H, x + w, WIN_Z - p.NECK_H),
+    rect(x - nw, WIN_Z - p.NECK_H, x + nw, WIN_Z + e), rect(x - nw, -WIN_Z - e, x + nw, -WIN_Z + p.NECK_H),
+  ]), 0, p.T_LIP));
+}
+
 function teardrop(h, r, x, z) {   // tip up so the pocket roof prints without support
   const k = r / Math.SQRT2;
   return h.CS.union([h.circle(r, x, z), h.poly([[x - k, z + k], [x + k, z + k], [x, z + r * Math.SQRT2]])]);
@@ -96,6 +112,7 @@ export function buildFrame(M, params, style, styleParams = {}, { coupon = false 
   part = part.subtract(MF.union([windowCut, cavity, wedge]));
   const r = p.MAG_D / 2;
   part = part.subtract(MF.union(g.MAGS.map(([x, z]) => prism(teardrop(h, r, x, z), D - p.MAG_DEPTH, D + 1))));
+  if (p.STRUTS) part = MF.union([part, ...struts(h, g)]);
   const reliefs = style.relief(M, g, styleParams, O).flatMap(({ shape, height }) => h.relief(shape, height));
   part = MF.union([part, ...reliefs]);
   if (p.FIN && !coupon) {
