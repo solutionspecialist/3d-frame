@@ -140,3 +140,15 @@ for (const [name, params] of Object.entries(SIZES))
   test(`mid-century ${name}: builds a closed solid the card fits`, () => { buildsAndFits(mid, params, {}); });
 for (const stars of ["four", "none"])
   test(`mid-century stars=${stars}: builds`, () => { buildsAndFits(mid, {}, { stars }); });
+
+const shk = byId("shaker");
+test("shaker: window bead 272.6 mm², edge bead ~347.3 mm², both = sum", () => {
+  const win = reliefArea(shk, { beads: "window" }, 1.2), edge = reliefArea(shk, { beads: "edge" }, 1.2);
+  near(win, 272.6, "window bead");
+  near(edge, 347.3, "edge bead (1 mm strip on the 2.3 mm mid-line, less the corner cuts)");
+  near(reliefArea(shk, {}, 1.2), win + edge, "both");
+});
+for (const [name, params] of Object.entries(SIZES))
+  test(`shaker ${name}: builds a closed solid the card fits`, () => { buildsAndFits(shk, params, {}); });
+for (const beads of ["window", "edge"])
+  test(`shaker beads=${beads}: builds`, () => { buildsAndFits(shk, {}, { beads }); });

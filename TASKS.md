@@ -153,7 +153,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card): window line 50×87.5 − 48.4×85.9 = 217.44 mm².
 
 ### T12 · Shaker style
-- Status: ready
+- Status: done (PR #11)
 - Files (write): `src/styles/shaker.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
@@ -169,7 +169,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Check (default card, window only): 50.4×87.9 − 48.4×85.9 = 272.6 mm².
 
 ### T13 · Fluted style
-- Status: ready (after T12)
+- Status: ready
 - Files (write): `src/styles/fluted.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
 - Shared spec (owner, 2026-12-05): relief heights 1.2 or 1.8 mm only (validate's depth check
   assumes 1.8 max). Measurements below use `derive()` names; `B = OUT_X - WIN_X` is the border
