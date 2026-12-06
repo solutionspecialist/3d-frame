@@ -126,8 +126,7 @@ footer a{color:var(--acc)}
   </div>
 </div>
 <footer>
-
-  <p>Slice it yourself. Keep the orientation it loads in: card slot on top, frame width along the bed's front-to-back axis. Set the 75% overhang speed and the external bridge speed to 10 mm/s: the window's top edge prints as an overhanging wall. Brim on, supports off.</p>
+  <p>Slice it yourself. Keep the orientation it loads in: card slot on top, frame width along the bed's front-to-back axis. Set the 75% overhang speed and the external bridge speed to 10 mm/s: the window's top edge prints as an overhanging wall. Supports off. In PLA, add a 5 mm brim; for frames over 150 mm tall, Z-hop 0.4 mm above 150 mm.</p>
   <p>Defaults are a business card and 8 × 1.75 mm magnets in PETG, measured on a Sovol SV06 Plus; fits and the 46 mm bridge are proven there, not on other printers. Leave Border, Motif scale and the fan counts empty for automatic. Source and tests: <a href="https://github.com/solutionspecialist/3d-frame">github.com/solutionspecialist/3d-frame</a>. Public domain (CC0): use it for anything.</p>
 </footer>
 <script type="module">
@@ -367,7 +366,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   $("dlzip").addEventListener("click", async () => {   // claude.ai: only some file types may be saved, zip is one
     if (!last || !downloads) return;
     const base = baseName(), json = paramsJSON(), enc = new TextEncoder();
-    const notes = `Open ${base}.3mf in your slicer (the .stl is the same part).\nKeep the orientation: slot on top. Brim on, supports off.\n75% overhang speed and external bridge speed: 10 mm/s.\n`;
+    const notes = `Open ${base}.3mf in your slicer (the .stl is the same part).\nKeep the orientation: slot on top. Supports off.\nPLA: 5 mm brim. Over 150 mm tall: Z-hop 0.4 mm above 150 mm.\n75% overhang speed and external bridge speed: 10 mm/s.\n`;
     const [b3, bs] = await Promise.all([bytes("3mf", base), bytes("stl", base)]);
     if (!b3 || !bs) { changed(); return; }
     const data = zip([

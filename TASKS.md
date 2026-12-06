@@ -201,6 +201,13 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Open decisions: none.
 - Not verifiable here: all of it (browser). Checklist in the PR.
 
+### T15 · Print settings in the README and on the page
+- Status: done (PR #16)
+- Files (write): `README.md`, `web/index.html` (footer and the zip's README text only), `docs/`
+- Do: replace "Brim on" with what the prints proved (Notion, 2026-11-23): PLA needs a 5 mm brim
+  (0.1 mm gap); Z-hop 0.4 mm above 150 mm for tall frames; PETG held without a brim, brim untested.
+- Open decisions: none.
+
 ### T16 · Laurel style (the "Organic" pick)
 - Status: done (PR #17)
 - Files (write): `src/styles/laurel.js` (new), `src/styles/index.js`, `test/style.test.mjs`, `docs/`
