@@ -57,7 +57,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   GitHub Pages and inside claude.ai.
 
 ### T5 · Drop stale builds
-- Status: ready (after T4)
+- Status: done (PR #5)
 - Depends on: T4
 - Files (write): `web/index.html` (generate section), `docs/` (regenerated)
 - Do: number each build request; when a result arrives for a request that is no longer the newest,

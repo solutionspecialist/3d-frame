@@ -235,6 +235,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
     $("r-bridge").textContent = `${(2 * g.WIN_X).toFixed(1)} mm`;
     $("r-mag").textContent = `${g.SIDE.toFixed(1)} mm · ${g.MAGS.length}×`;
     if (v.err.length || !ready) {
+      seq++;                           // a build still running is for older settings: drop its result
       notBuilt(v.err.length > 0);
       if (ready) $("busy").textContent = "";
       return;
@@ -246,6 +247,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   }
   function built(m) {
     const s = requests.get(m.id); requests.delete(m.id);
+    if (m.id !== seq) return;          // stale: newer settings were sent since; keep "Building…" for the newest
     $("msgs").innerHTML = msg(m.err, "err") + msg(m.warn, "warn");   // the worker's list includes the engine checks
     if (m.err.length) { notBuilt(true); $("busy").textContent = ""; return; }
     const { size, closed } = m;
