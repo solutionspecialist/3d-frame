@@ -152,3 +152,23 @@ for (const [name, params] of Object.entries(SIZES))
   test(`shaker ${name}: builds a closed solid the card fits`, () => { buildsAndFits(shk, params, {}); });
 for (const beads of ["window", "edge"])
   test(`shaker beads=${beads}: builds`, () => { buildsAndFits(shk, {}, { beads }); });
+
+const flu = byId("fluted");
+test("fluted: 16 ribs on top/bottom, 29 on each side, 1188 mm² at pitch 3", () => {
+  const g = derive({}, flu);
+  assert.equal(flu.centres(2 * (g.WIN_X + 1), 3).length, 16);
+  assert.equal(flu.centres(2 * (g.WIN_Z + 1), 3).length, 29);
+  near(reliefArea(flu, {}, 1.2), 1188, "ribs");
+  for (const p of [2, 2.5, 4, 6]) {
+    const c = flu.centres(48, p);
+    assert.ok(c[0] - 0.6 >= -24 - 1e-9 && c.at(-1) + 0.6 <= 24 + 1e-9, `pitch ${p}: ribs stay inside the band`);
+    assert.ok(Math.abs(c[0] + c.at(-1)) < 1e-9, `pitch ${p}: centred`);
+  }
+});
+for (const [name, params] of Object.entries(SIZES))
+  test(`fluted ${name}: builds a closed solid the card fits`, () => { buildsAndFits(flu, params, {}); });
+for (const pitch of [2, 6, "auto"])
+  test(`fluted pitch=${pitch}: builds`, () => { buildsAndFits(flu, {}, { pitch }); });
+test("fluted: pitch out of range is refused", () => {
+  assert.ok(validate({}, flu, { pitch: 7 }, M).err.some(e => e.startsWith("Rib pitch")));
+});
