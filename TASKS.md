@@ -233,6 +233,15 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Next (after printing): record results per span × strategy in clearances/design rules; decide
   whether a strategy becomes a frame option.
 
+### T18 · Page tweaks after the redesign
+- Status: done (PR #19)
+- Files (write): `web/index.html`, `docs/`
+- Decided (owner, 2026-12-06): build delay 600 → 300 ms (the worker keeps the page responsive);
+  "Drag to turn" hint back, top-left; no note for assumed film thickness; the shared-link hash
+  stays cleared after it is applied.
+- Fix (no decision): the preview fits the frame above the camera buttons, so they no longer cover it
+  on a phone.
+
 ---
 
 ## Needs definition (planning, not tasks yet)
