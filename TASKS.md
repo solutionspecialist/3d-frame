@@ -44,7 +44,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   params (magnet count 3) → error, no mesh; `closed.ok` true for the default. Existing 20 tests still pass.
 
 ### T4 · Run the build in a Web Worker
-- Status: ready
+- Status: done (PR #4)
 - Depends on: T3
 - Files (write): `web/build-worker.js` (new), `web/index.html` (the generate and download sections only),
   `tools/build-site.mjs` (copy the worker into docs/), `docs/` (regenerated)
