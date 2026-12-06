@@ -172,3 +172,20 @@ for (const pitch of [2, 6, "auto"])
 test("fluted: pitch out of range is refused", () => {
   assert.ok(validate({}, flu, { pitch: 7 }, M).err.some(e => e.startsWith("Rib pitch")));
 });
+
+const lau = byId("laurel");
+test("laurel: stems 133.6, 36 leaves 337.1, dot 12.57 mm²; leaves stay 1 mm off the window and edge", () => {
+  near(reliefArea(lau, {}, 1.2), 133.6, "stems");
+  near(reliefArea(lau, { dot: "off" }, 1.8), 36 * Math.PI * 3 * 1 * (32 / (2 * Math.PI)) * Math.sin(2 * Math.PI / 32), "36 leaves");
+  near(reliefArea(lau, {}, 1.8) - reliefArea(lau, { dot: "off" }, 1.8), 4 * Math.PI, "dot");
+  const g = derive({}, lau), r = lau.resolve(g, {});
+  assert.equal(r.ys.length, 9, "9 pairs per side");
+  const L = lau.relief(M, g, { dot: "off" }).find(x => x.height === 1.8).shape, b = L.bounds();
+  const { CrossSection: CS } = M, W1 = CS.ofPolygons([[[-g.WIN_X - 1, -g.WIN_Z - 1], [g.WIN_X + 1, -g.WIN_Z - 1], [g.WIN_X + 1, g.WIN_Z + 1], [-g.WIN_X - 1, g.WIN_Z + 1]]]);
+  assert.ok(L.intersect(W1).area() < 1e-9, "1 mm clear of the window");
+  assert.ok(L.subtract(lau.outline(M, g, {}).offset(-1, "Miter", 5)).area() < 1e-9, "1 mm inside the outline");
+});
+for (const [name, params] of Object.entries(SIZES))
+  test(`laurel ${name}: builds a closed solid the card fits`, () => { buildsAndFits(lau, params, {}); });
+for (const sp of [{ pitch: 7 }, { pitch: 14 }, { dot: "off" }])
+  test(`laurel ${JSON.stringify(sp)}: builds`, () => { buildsAndFits(lau, {}, sp); });
