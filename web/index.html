@@ -102,7 +102,7 @@ footer p{max-width:80ch;margin:6px 0}
       <button type="button" class="primary" id="dl3mf" disabled>Download 3MF</button>
       <button type="button" id="dlstl" disabled>STL</button>
       <button type="button" class="primary" id="dlzip" disabled hidden>Download .zip</button>
-      <button type="button" id="copy">Copy parameters</button>
+      <button type="button" id="copy">Copy link</button>
       <button type="button" id="reset">Reset</button>
     </div>
     <p class="note" id="dlnote">Open the 3MF in your slicer; the STL is the same part for other tools.</p>
@@ -116,6 +116,7 @@ footer p{max-width:80ch;margin:6px 0}
 import { DEFAULTS, validate } from "./src/core.js";
 import { zip } from "./src/export.js";
 import { STYLES, byId } from "./src/styles/index.js";
+import { encode, decode } from "./src/share.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/OrbitControls.js";
 {
@@ -145,6 +146,12 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   function load() {
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { saved = {}; }
+    const linked = decode(location.hash);   // a shared link wins over saved settings
+    if (linked) {
+      saved = linked;
+      // drop the hash once applied: edits are saved as usual, and a reload keeps them
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* sandboxed view */ }
+    }
     const v = { ...DEFAULTS, ...(saved.params || {}) };
     for (const k of KEYS) {
       const el = $(k);
@@ -253,7 +260,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
     const { size, closed } = m;
     $("r-size").textContent = `${size[1].toFixed(1)} × ${size[2].toFixed(1)} × ${size[0].toFixed(1)}`;
     $("r-solid").textContent = closed.ok ? "passed" : `${closed.bad} open edges`;
-    if (!closed.ok) $("msgs").innerHTML += msg(["The mesh is not a closed solid for these settings. Copy the parameters and report them."], "err");
+    if (!closed.ok) $("msgs").innerHTML += msg(["The mesh is not a closed solid for these settings. Copy the link and report it."], "err");
     $("busy").textContent = `built in ${m.ms < 1000 ? "under a second" : (m.ms / 1000).toFixed(1) + " s"}`;
     show(m.mesh);
     last = { ...s, id: m.id, ok: closed.ok };
@@ -302,8 +309,8 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
     catch (e) { $("dlnote").textContent = e && e.code === "declined" ? "Download cancelled." : "Download isn't available here."; }
   });
   $("copy").addEventListener("click", async () => {
-    const r = read(), text = JSON.stringify({ params: r.params, style: r.style.id, styleParams: r.styleParams, coupon: r.coupon });
-    try { await navigator.clipboard.writeText(text); $("dlnote").textContent = "Parameters copied."; }
+    const text = `${location.origin}${location.pathname}#${encode(read())}`;
+    try { await navigator.clipboard.writeText(text); $("dlnote").textContent = "Link copied."; }
     catch (e) { $("dlnote").textContent = text; }
   });
   $("reset").addEventListener("click", () => {
