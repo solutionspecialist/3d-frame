@@ -105,11 +105,12 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
 - Open decisions: none.
 
 ### T9 · Preset picker on the page
-- Status: ready (after T8)
-- Depends on: T8, T7
+- Status: done (PR #15)
+- Depends on: T8, T14
 - Files (write): `web/index.html`, `docs/` (regenerated)
-- Do: a select above the card size fields; choosing one fills width, height and thickness. Editing
-  a field afterwards leaves the select on "Custom".
+- Do (revised for direction B, 2026-12-05): one chip per preset above the preview, plus Custom;
+  choosing one fills width, height and thickness. Editing a size field lights the matching chip,
+  or Custom if none matches.
 - Not verifiable here: each preset builds in the browser and shows the expected warnings.
 
 ### T10 · Brutalist style
