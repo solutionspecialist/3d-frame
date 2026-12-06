@@ -33,6 +33,7 @@ header p{margin:0;color:var(--mute);max-width:46ch}
 .view{position:relative;background:var(--board);border:1px solid var(--line);border-radius:18px;min-height:clamp(340px,52vw,520px);overflow:hidden}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .busy{position:absolute;right:14px;top:12px;font-size:13px;color:var(--mute)}
+.hint{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mute);pointer-events:none}
 .cams{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
 .cams button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .cams button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -75,6 +76,7 @@ footer a{color:var(--acc)}
   <div class="grid">
     <section class="stage" aria-label="Preview">
       <div class="view" id="view">
+        <span class="hint">Drag to turn, pinch to zoom</span>
         <span class="busy" id="busy">Loading geometry engine…</span>
         <div class="cams" role="group" aria-label="View">
           <button type="button" id="cam-door" aria-pressed="true">On the door</button>
@@ -217,11 +219,15 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   const DOOR = new THREE.Vector3(1, -0.22, 0.18).normalize();          // nearly face-on (front faces +X), tilted so relief catches light
   const BENCH = new THREE.Vector3(0.82, -0.42, 0.38).normalize();       // three-quarter view, as it sits on the bed
   let home = DOOR;
-  function fit(dir) {                  // the whole part in view, looking along dir
+  const TOP = 34, BOTTOM = 64;        // px kept clear: labels at the top, camera buttons at the bottom
+  function fit(dir) {                  // the whole part between the labels and the buttons, looking along dir
     if (!mesh) return;
-    const s = mesh.geometry.boundingSphere, c = s.center;
-    controls.target.copy(c);
-    camera.position.copy(c).addScaledVector(dir, s.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.08);
+    const s = mesh.geometry.boundingSphere, c = s.center, half = THREE.MathUtils.degToRad(camera.fov / 2);
+    const H = Math.max(renderer.domElement.clientHeight, 2 * (TOP + BOTTOM)), k = H / (H - TOP - BOTTOM);
+    const d = s.radius / Math.sin(half) * 1.08 * k;
+    const lift = ((BOTTOM - TOP) / 2 / H) * 2 * d * Math.tan(half);   // world units: centre of the free area, at the target's distance
+    controls.target.copy(c).addScaledVector(camera.up, -lift);
+    camera.position.copy(controls.target).addScaledVector(dir, d);
   }
   function show({ verts, tris }) {   // mesh arrays from the worker
     const g = new THREE.BufferGeometry();
@@ -295,7 +301,7 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   }
   const schedule = () => {   // wait for typing to pause before building
     clearTimeout(timer);
-    timer = setTimeout(regenerate, 600);
+    timer = setTimeout(regenerate, 300);
   };
   $("form").addEventListener("input", schedule);
   $("STYLE").addEventListener("change", () => styleControls(byId($("STYLE").value)));
