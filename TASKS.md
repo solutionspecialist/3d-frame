@@ -186,7 +186,7 @@ session), `manual` (the owner does it, not code), `done (PR #n)`.
   area 2 × (16 + 29) × 1.2 × 11.0 = 1188.0 mm² (band depth = B − 1.0 − 1.5 = 11.0 mm).
 
 ### T14 · Page redesign, direction B ("Fridge door")
-- Status: ready (after T7)
+- Status: done (PR #13)
 - Depends on: T7 (the page logic it restyles)
 - Files (write): `web/index.html`, `docs/` (regenerated)
 - Decided (owner, 2026-12-05): direction B from the "Frame generator UI directions" canvas. Light

@@ -5,110 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fridge frame generator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Work+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap">
 <style>
-/* VOICE: a workshop tool, precise and calm; numbers first, no chatter.
-   IDEA: the page behaves like a framer's mat-cutting bench: the frame on the board, the measurements in a rail beside it.
-   PICTURE: the live 3D frame itself, large, black PETG on a stone board, turnable.
-   COLOUR and TYPE: stone ground, near-black ink, one oxblood field and accent; Josefin Sans (deco geometric) titles, Work Sans body.
-   LAYOUT: preview left (60%), parameter rail right; readout strip under the preview; stacks to title, preview, controls below 900px. */
+/* Direction B, "Fridge door" (TASKS.md T14): enamel ground, one cobalt accent, the frame shown on the door.
+   Pick what you're framing (chips), check it (preview), set details in four tabs, download. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#ece6db,#17161a);--board:light-dark(#ddd4c5,#232127);--ink:light-dark(#1d1b1a,#ece6db);
-  --mute:light-dark(#5d5750,#a69f95);--line:light-dark(#c9bfae,#38343c);--field:light-dark(#fbf8f2,#1e1c22);
-  --ox:light-dark(#7a1f2b,#c2525f);--oxink:#fbf3ee;--warn:light-dark(#7a4a00,#e0b060);--warnbg:light-dark(#f6e7c8,#3a2f1c);
-  --errbg:light-dark(#f4d6d6,#401c22)}
+  --bg:light-dark(#eef0ec,#16181b);--card:light-dark(#fff,#1f2226);--board:light-dark(#f7f8f5,#24272b);
+  --ink:light-dark(#17191c,#e9ebe7);--mute:light-dark(#50545b,#a3a8af);--line:light-dark(#d8dbd4,#353a40);
+  --field:light-dark(#fff,#191b1f);--soft:light-dark(#f1f3ef,#272a2f);
+  --acc:light-dark(#2341c8,#8ea2ff);--accink:light-dark(#fff,#0b1440);
+  --warnbg:light-dark(#f6e7c8,#3a2f1c);--errbg:light-dark(#f4d6d6,#401c22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-header{background:var(--ox);color:var(--oxink);padding:22px max(5vw,16px) 20px}
-h1{font:700 clamp(30px,4vw,44px)/1.05 "Josefin Sans",sans-serif;margin:0;letter-spacing:.01em;text-wrap:balance}
-header p{margin:6px 0 0;opacity:.9;max-width:70ch}
-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:clamp(16px,2.5vw,32px);padding:clamp(16px,2.5vw,32px) max(5vw,16px);max-width:1400px;margin:0 auto}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.stage{display:flex;flex-direction:column;gap:12px}
-.view{position:relative;background:var(--board);border-radius:10px;min-height:clamp(320px,52vw,560px);overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:28px max(4vw,16px) 40px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+h1{font:700 clamp(30px,4vw,42px)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;margin:0}
+header p{margin:0;color:var(--mute);max-width:46ch}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:52px;padding:7px 18px;border-radius:26px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:left;line-height:1.2;font:inherit;cursor:pointer}
+.chip small{display:block;font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.chip[aria-pressed=true] small{color:inherit;opacity:.85}
+.grid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.stage{flex:999 1 520px;display:flex;flex-direction:column;gap:10px}
+.view{position:relative;background:var(--board);border:1px solid var(--line);border-radius:18px;min-height:clamp(340px,52vw,520px);overflow:hidden}
 .view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
-.busy{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute)}
-.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-@media(max-width:600px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.read div{background:var(--field);padding:10px 12px}
-.read b{display:block;font:600 clamp(16px,1.6vw,20px)/1.25 "Josefin Sans",sans-serif}
-.read span{font-size:13px;color:var(--mute)}
+.busy{position:absolute;right:14px;top:12px;font-size:13px;color:var(--mute)}
+.cams{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.cams button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.cams button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.read{margin:0;color:var(--mute);font-size:15px}
+.read b{color:var(--ink);font-weight:600}
 .msgs{display:flex;flex-direction:column;gap:6px}
-.msg{padding:9px 12px;border-radius:6px;font-size:14.5px}
-.msg.err{background:var(--errbg);color:var(--ink);border-left:0}
-.msg.warn{background:var(--warnbg);color:var(--ink)}
-.rail{display:flex;flex-direction:column;gap:18px}
-fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 0;display:grid;align-items:end;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
-legend{font:600 17px "Josefin Sans",sans-serif;padding:0 8px 0 0;color:var(--ox)}
-label{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mute)}
+.msg{padding:9px 12px;border-radius:10px;font-size:14.5px}
+.msg.err{background:var(--errbg)}.msg.warn{background:var(--warnbg)}
+form{flex:1 1 340px;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column}
+[role=tablist]{display:flex;border-bottom:1px solid var(--line);padding:0 8px;overflow-x:auto}
+[role=tab]{min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:500 16px "Hanken Grotesk",sans-serif;cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+[role=tabpanel]{padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;align-items:end}
+[role=tabpanel][hidden]{display:none}
+[role=tabpanel] h2{grid-column:1/-1;margin:6px 0 -4px;font:600 15px "Hanken Grotesk",sans-serif;color:var(--mute)}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
 label.check{flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:15px;min-height:44px}
-input[type=number],select{font:16px "Work Sans",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--ox)}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
-.actions{display:flex;flex-wrap:wrap;gap:10px}
-button{font:600 16px "Work Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--ox);background:transparent;color:var(--ox);cursor:pointer}
-button.primary{background:var(--ox);color:var(--oxink)}
+input[type=number],select{font:16px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.actions{margin-top:auto;padding:0 18px 18px;display:flex;flex-wrap:wrap;gap:10px}
+.actions button{min-height:48px;padding:0 18px;border-radius:24px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "Hanken Grotesk",sans-serif;cursor:pointer}
+.actions button.primary{flex:1 1 auto;background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.actions button.quiet{border-color:transparent;background:none;color:var(--mute);font-weight:500}
 button:disabled{opacity:.45;cursor:not-allowed}
-.note{font-size:13.5px;color:var(--mute);margin:0}
-footer{padding:0 max(5vw,16px) 32px;max-width:1400px;margin:0 auto;color:var(--mute);font-size:14px}
+.note{margin:0;padding:0 18px 18px;font-size:13.5px;color:var(--mute)}
+footer{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:14px}
 footer p{max-width:80ch;margin:6px 0}
+footer a{color:var(--acc)}
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/"}}</script>
 </head>
 <body>
-<header>
-  <h1>Fridge frame generator</h1>
-  <p>Art deco fridge frame for a card or photo. Prints upright with the card slot on top; magnets glue into the back.</p>
-</header>
-<main>
-  <section class="stage" aria-label="Preview">
-    <div class="view" id="view"><span class="busy" id="busy">Loading geometry engine…</span><span class="hint">Drag to turn · scroll or pinch to zoom</span></div>
-    <div class="read" id="read">
-      <div><b id="r-size">–</b><span>size as printed, mm</span></div>
-      <div><b id="r-bridge">–</b><span>window top bridge</span></div>
-      <div><b id="r-mag">–</b><span>border · magnets</span></div>
-      <div><b id="r-solid">–</b><span>closed solid check</span></div>
-    </div>
-    <div class="msgs" id="msgs" aria-live="polite"></div>
-  </section>
-  <form class="rail" id="form" autocomplete="off">
-    <fieldset><legend>Card or photo</legend>
-      <label>Width, mm <input type="number" id="CARD_W" step="0.1" min="30" max="250"></label>
-      <label>Height, mm <input type="number" id="CARD_H" step="0.1" min="30" max="300"></label>
-      <label>Thickness, mm <input type="number" id="CARD_T" step="0.05" min="0.05" max="3"></label>
-    </fieldset>
-    <fieldset><legend>Fit</legend>
-      <label>Clearance, mm per side <input type="number" id="CLR" step="0.05" min="0.1" max="1"></label>
-      <label>Lip over card, mm per side <input type="number" id="OVERLAP" step="0.1" min="1" max="8"></label>
-      <label>Border, mm <input type="number" id="BORDER" step="0.5" min="5" max="60" placeholder="auto"></label>
-    </fieldset>
-    <fieldset><legend>Magnets</legend>
-      <label>Diameter, mm <input type="number" id="MAG_DIA" step="0.5" min="3" max="20"></label>
-      <label>Thickness, mm <input type="number" id="MAG_T" step="0.05" min="0.5" max="6"></label>
-      <label>Count <select id="MAG_N"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
-    </fieldset>
-    <fieldset><legend>Style</legend>
-      <label>Style <select id="STYLE"></select></label>
-      <div id="styleparams" style="display:contents"></div>
-    </fieldset>
-    <fieldset><legend>Printing</legend>
-      <label class="check"><input type="checkbox" id="FIN"> Snap-off fin</label>
-      <label>Fin depth, mm <input type="number" id="FIN_D" step="1" min="5" max="40"></label>
-      <label class="check"><input type="checkbox" id="COUPON"> Test piece: top 20 mm only</label>
-    </fieldset>
-    <div class="actions">
-      <button type="button" class="primary" id="dl3mf" disabled>Download 3MF</button>
-      <button type="button" id="dlstl" disabled>STL</button>
-      <button type="button" class="primary" id="dlzip" disabled hidden>Download .zip</button>
-      <button type="button" id="copy">Copy link</button>
-      <button type="button" id="reset">Reset</button>
-    </div>
-    <p class="note" id="dlnote">Open the 3MF in your slicer; the STL is the same part for other tools.</p>
-  </form>
-</main>
+<div class="wrap">
+  <header>
+    <h1>Make a fridge frame</h1>
+    <p>Pick what you're framing, check it on the door, download a 3MF.</p>
+  </header>
+  <div class="chips" role="group" aria-label="What are you framing?">
+    <button type="button" class="chip" id="chip-card" aria-pressed="true">Business card<small>51 × 88.5 mm</small></button>
+    <button type="button" class="chip" id="chip-custom" aria-pressed="false">Custom size<small>Set it under Size</small></button>
+  </div>
+  <div class="grid">
+    <section class="stage" aria-label="Preview">
+      <div class="view" id="view">
+        <span class="busy" id="busy">Loading geometry engine…</span>
+        <div class="cams" role="group" aria-label="View">
+          <button type="button" id="cam-door" aria-pressed="true">On the door</button>
+          <button type="button" id="cam-bench" aria-pressed="false">As printed</button>
+        </div>
+      </div>
+      <p class="read" id="read">Frame <b id="r-size">–</b> mm as printed. Window top spans <b id="r-bridge">–</b>. Border and magnets: <b id="r-mag">–</b>. Solid check: <b id="r-solid">–</b>.</p>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+    </section>
+    <form id="form" autocomplete="off">
+      <div role="tablist" aria-label="Settings">
+        <button type="button" role="tab" id="tab-size" aria-controls="p-size" aria-selected="true">Size</button>
+        <button type="button" role="tab" id="tab-mag" aria-controls="p-mag" aria-selected="false" tabindex="-1">Magnets</button>
+        <button type="button" role="tab" id="tab-style" aria-controls="p-style" aria-selected="false" tabindex="-1">Style</button>
+        <button type="button" role="tab" id="tab-print" aria-controls="p-print" aria-selected="false" tabindex="-1">Print</button>
+      </div>
+      <div role="tabpanel" id="p-size" aria-labelledby="tab-size">
+        <label>Width, mm <input type="number" id="CARD_W" step="0.1" min="30" max="250"></label>
+        <label>Height, mm <input type="number" id="CARD_H" step="0.1" min="30" max="300"></label>
+        <label>Thickness, mm <input type="number" id="CARD_T" step="0.05" min="0.05" max="3"></label>
+        <label>Border, mm <input type="number" id="BORDER" step="0.5" min="5" max="60" placeholder="Auto"></label>
+        <h2>Fit</h2>
+        <label>Clearance per side, mm <input type="number" id="CLR" step="0.05" min="0.1" max="1"></label>
+        <label>Lip over card, mm <input type="number" id="OVERLAP" step="0.1" min="1" max="8"></label>
+      </div>
+      <div role="tabpanel" id="p-mag" aria-labelledby="tab-mag" hidden>
+        <label>Diameter, mm <input type="number" id="MAG_DIA" step="0.5" min="3" max="20"></label>
+        <label>Thickness, mm <input type="number" id="MAG_T" step="0.05" min="0.5" max="6"></label>
+        <label>Count <select id="MAG_N"><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
+      </div>
+      <div role="tabpanel" id="p-style" aria-labelledby="tab-style" hidden>
+        <label>Style <select id="STYLE"></select></label>
+        <div id="styleparams" style="display:contents"></div>
+      </div>
+      <div role="tabpanel" id="p-print" aria-labelledby="tab-print" hidden>
+        <label class="check"><input type="checkbox" id="FIN"> Snap-off fin</label>
+        <label>Fin depth, mm <input type="number" id="FIN_D" step="1" min="5" max="40"></label>
+        <label class="check"><input type="checkbox" id="COUPON"> Test piece: top 20 mm only</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary" id="dl3mf" disabled>Download 3MF</button>
+        <button type="button" id="dlstl" disabled>STL</button>
+        <button type="button" class="primary" id="dlzip" disabled hidden>Download .zip</button>
+        <button type="button" id="copy">Copy link</button>
+        <button type="button" class="quiet" id="reset">Reset</button>
+      </div>
+      <p class="note" id="dlnote">Open the 3MF in your slicer; the STL is the same part for other tools.</p>
+    </form>
+  </div>
+</div>
 <footer>
+
   <p>Slice it yourself. Keep the orientation it loads in: card slot on top, frame width along the bed's front-to-back axis. Set the 75% overhang speed and the external bridge speed to 10 mm/s: the window's top edge prints as an overhanging wall. Brim on, supports off.</p>
   <p>Defaults are a business card and 8 × 1.75 mm magnets in PETG, measured on a Sovol SV06 Plus; fits and the 46 mm bridge are proven there, not on other printers. Leave Border, Motif scale and the fan counts empty for automatic. Source and tests: <a href="https://github.com/solutionspecialist/3d-frame">github.com/solutionspecialist/3d-frame</a>. Public domain (CC0): use it for anything.</p>
 </footer>
@@ -196,6 +216,15 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintBg);
   (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
 
+  const DOOR = new THREE.Vector3(1, -0.22, 0.18).normalize();          // nearly face-on (front faces +X), tilted so relief catches light
+  const BENCH = new THREE.Vector3(0.82, -0.42, 0.38).normalize();       // three-quarter view, as it sits on the bed
+  let home = DOOR;
+  function fit(dir) {                  // the whole part in view, looking along dir
+    if (!mesh) return;
+    const s = mesh.geometry.boundingSphere, c = s.center;
+    controls.target.copy(c);
+    camera.position.copy(c).addScaledVector(dir, s.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.08);
+  }
   function show({ verts, tris }) {   // mesh arrays from the worker
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(verts, 3));
@@ -203,15 +232,15 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
     g.computeBoundingSphere();
     if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
     mesh = new THREE.Mesh(g, material); scene.add(mesh);
-    const s = g.boundingSphere, c = s.center;
-    controls.target.copy(c);
-    // fit the whole part every build; keep the viewer's direction after the first view
-    const d = s.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.08;
-    const dir = framed ? camera.position.clone().sub(controls.target).normalize()
-                       : new THREE.Vector3(0.82, -0.42, 0.38).normalize();   // front faces +X
-    camera.position.copy(c).addScaledVector(dir, d);
+    // fit every build; keep the viewer's direction after the first view
+    fit(framed ? camera.position.clone().sub(controls.target).normalize() : home);
     framed = true;
   }
+  for (const [id, dir] of [["cam-door", DOOR], ["cam-bench", BENCH]])
+    $(id).addEventListener("click", () => {
+      home = dir; fit(dir);
+      for (const b of ["cam-door", "cam-bench"]) $(b).setAttribute("aria-pressed", b === id);
+    });
 
   // ---------------------------------------------------------------- generate (in a Web Worker)
   // The page checks the settings at once (validate without the engine) for the readouts; the worker
@@ -274,6 +303,32 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   $("STYLE").addEventListener("change", () => styleControls(byId($("STYLE").value)));
   $("form").addEventListener("submit", e => e.preventDefault());
 
+  // ---------------------------------------------------------------- tabs and size chips (page chrome)
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  function openTab(t, focus) {
+    for (const x of tabs) {
+      const on = x === t;
+      x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1;
+      $(x.getAttribute("aria-controls")).hidden = !on;
+    }
+    if (focus) t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => openTab(t));
+    t.addEventListener("keydown", e => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (d) { e.preventDefault(); openTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
+  const CARD = { CARD_W: DEFAULTS.CARD_W, CARD_H: DEFAULTS.CARD_H, CARD_T: DEFAULTS.CARD_T };   // the measured business card
+  function syncChips() {
+    const isCard = Object.entries(CARD).every(([k, v]) => Number($(k).value) === v);
+    $("chip-card").setAttribute("aria-pressed", isCard); $("chip-custom").setAttribute("aria-pressed", !isCard);
+  }
+  $("form").addEventListener("input", syncChips);
+  $("chip-card").addEventListener("click", () => { for (const [k, v] of Object.entries(CARD)) $(k).value = v; syncChips(); schedule(); });
+  $("chip-custom").addEventListener("click", () => { openTab($("tab-size")); $("CARD_W").focus(); $("CARD_W").select(); });
+
   // ---------------------------------------------------------------- downloads
   const fmt = x => +x.toFixed(2);
   const baseName = () => { const { params: p, style, coupon } = last; return `${style.id}-frame-${fmt(p.CARD_W)}x${fmt(p.CARD_H)}${coupon ? "-test-top20" : ""}`; };
@@ -315,11 +370,11 @@ import { OrbitControls } from "three/addons/OrbitControls.js";
   });
   $("reset").addEventListener("click", () => {
     try { localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
-    load(); framed = false; regenerate();
+    load(); syncChips(); framed = false; regenerate();
   });
 
   // ---------------------------------------------------------------- start
-  load(); paintBg(); resize();
+  load(); syncChips(); paintBg(); resize();
   regenerate();                        // readouts and checks before the engine arrives; the worker's "ready" builds
   // inside claude.ai the page is sandboxed: direct downloads are blocked, the platform's save is used
   let tries = 0;
